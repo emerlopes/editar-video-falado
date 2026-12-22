@@ -4,13 +4,7 @@ Skill para o Claude Code que transforma uma gravação sua, falando para a câme
 
 ## O que ela faz
 
-1. Identifica o sistema operacional.
-2. Corta as pausas.
-3. Transcreve a fala com o tempo de cada palavra.
-4. Recorta a pessoa do fundo.
-5. Sincroniza títulos, mapa, rota e valores com o que você fala.
-6. Cria a trilha e os efeitos em código e ajusta o volume (-14 LUFS).
-7. Renderiza o MP4 com Remotion.
+Corta as pausas, transcreve a fala com o tempo de cada palavra, recorta você do fundo, sincroniza títulos, mapa, rota e valores com o que você fala, cria trilha e efeitos em código, ajusta o volume (-14 LUFS) e renderiza o MP4 com Remotion. Antes de entregar, o Claude olha uma folha de quadros do vídeo e corrige o que estiver fora do padrão (texto sobreposto, legenda em cima de cena, trecho parado, texto onde os botões do app cobrem).
 
 | Sistema | Transcrição | Recorte |
 |---|---|---|
@@ -73,7 +67,12 @@ Ou, com o vídeo já gravado, arraste o arquivo para a conversa:
 
 > Edite este vídeo com a skill editar-video-falado.
 
-O Claude prepara o projeto, mostra uma prévia de 10 segundos e, depois da sua aprovação, renderiza o vídeo inteiro.
+Antes de começar, o Claude pergunta o modo:
+
+- **Modo diretor:** ele guia a edição passo a passo (gancho, visual, o que aparece em cada trecho, legendas, som), sempre com opções e uma recomendação, e você decide.
+- **Modo rápido:** você só pede e ele faz, com liberdade para melhorar (cortar um começo parado, escolher cenas, música e legendas). No fim ele diz o que escolheu, para você pedir para desfazer o que não gostar.
+
+Nos dois, ele prepara o projeto, mostra uma prévia de 10 segundos e, depois da sua aprovação, renderiza o vídeo inteiro.
 
 ## Formatos
 
@@ -98,13 +97,7 @@ Exemplo de pedido:
 
 ## Quanto demora
 
-Não é instantâneo. O Claude precisa cortar, transcrever, recortar você quadro a quadro e renderizar.
-
-- Para um vídeo de 40 s, conte com **10 a 30 minutos** num Mac recente, mais os ajustes. É uma estimativa: depende da máquina.
-- O tempo cresce com a duração do vídeo.
-- No Windows tende a ser bem mais lento.
-- A primeira vez demora mais, porque baixa dependências e modelos.
-- Peça a prévia de 10 segundos antes do vídeo inteiro.
+Para um vídeo de 40 s, conte com **10 a 30 minutos** num Mac recente, mais os ajustes (estimativa: depende da máquina e cresce com a duração). No Windows tende a ser bem mais lento, e a primeira vez demora mais porque baixa dependências e modelos. Por isso o Claude mostra uma prévia de 10 segundos antes do vídeo inteiro.
 
 ## Exemplos prontos
 
@@ -118,6 +111,14 @@ Cada arquivo em `exemplos/` é um `video.json`. Copie um sobre o do seu projeto,
 | `viagem-com-mapa.json` | Título, mapa, rota, painel de valores e encerramento | "Edite como um vídeo de viagem" |
 
 Para `recorte-com-cenario.json`, ponha a imagem em `meu-projeto/public/cenario.jpg`. Só para legendas, use `--sem-recorte` no `preparar.py`: é muito mais rápido.
+
+## Como gravar
+
+- Celular em pé (Shorts) ou deitado (YouTube), na altura dos olhos, apoiado.
+- Um passo ou mais longe da parede, luz de frente, lugar silencioso.
+- Folga acima da cabeça: é onde entram os mapas e textos.
+- HDR de vídeo desligado nos ajustes da câmera: vídeo em HDR sai lavado.
+- Comece direto no assunto: a primeira frase é o gancho.
 
 ## Takes de lugares
 
@@ -151,7 +152,7 @@ No `video.json`:
 - **Firmeza:** segure parado 2 segundos antes e depois de mover. Use as duas mãos.
 - **Movimento:** um só por take, lento (girar ou andar para a frente). Sem zoom do celular.
 - **Variedade:** para cada lugar, um plano aberto, um médio e um detalhe.
-- **Imagem:** limpe a lente, 1080p ou 4K, 30 fps, com **HDR desligado** (HDR sai lavado).
+- **Imagem:** limpe a lente, 1080p ou 4K, 30 fps, HDR desligado.
 - **Luz:** o sol às suas costas ou de lado, não contra a câmera.
 - **Nome do arquivo:** o nome do lugar (`magic-kingdom.mov`). Vira o título na tela e ajuda o Claude a saber onde usar.
 - **Som:** o áudio dos takes é descartado.
@@ -174,19 +175,13 @@ No `video.json`:
 | `legendas.maiusculas` | `true`, `false` |
 | `legendas.fonte` | `Barlow Condensed`, `Inter` |
 | `legendas.estilo` | `caixa` (palavra falada em caixa colorida), `contorno` |
+| `legendas.nasCenas` | `false` (padrão: some enquanto uma cena mostra texto na parte de baixo), `true` |
 | `cores` | `destaque`, `claro`, `escuro`, `abertura` |
 | `som.tema` | `auto`, `viagem`, `tecnologia`, `historia`, `curiosidade`, `esporte`, `calmo` |
 | `som.musica`, `som.efeitos` | `desligado`, `baixo`, `medio`, `alto` ou número de 0 a 1 |
 | `som.arquivo` | sua música em `public/` (só com direito de uso) |
 
-Palavra transcrita errada: corrija em `tmp/palavras.txt` e renderize de novo. Legendas por cima das cenas animadas podem cobrir textos: confira na prévia.
-
-## Como gravar
-
-- Celular em pé (Shorts) ou deitado (YouTube), na altura dos olhos, apoiado.
-- Um passo ou mais longe da parede.
-- Luz de frente, lugar silencioso.
-- Folga acima da cabeça: é onde entram os mapas e textos.
+Palavra transcrita errada: corrija em `tmp/palavras.txt` e renderize de novo.
 
 ## Uso manual
 

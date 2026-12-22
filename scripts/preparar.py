@@ -30,6 +30,10 @@ for f in (S.parent / "modelo").rglob("*"):  # copia o modelo sem sobrescrever o 
         alvo.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, alvo)
 
+cor = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_transfer", "-of", "csv=p=0", video],
+                     capture_output=True, encoding="utf-8").stdout.strip()
+if cor in ("arib-std-b67", "smpte2084"):
+    print(f"aviso: gravação em HDR ({cor}); as cores podem sair lavadas. Grave sem HDR para o melhor resultado.")
 run(sys.executable, S / "cortar.py", video, P)
 
 voz = P / "tmp/voz.wav"

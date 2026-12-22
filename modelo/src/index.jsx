@@ -1,7 +1,7 @@
 import React from "react";
 import { registerRoot, Composition, AbsoluteFill, OffthreadVideo, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont } from "@remotion/fonts";
-import { spring, track, STD, HEAVY, clamp, lerp } from "./motion.js";
+import { spring, track, UI, STD, HEAVY, clamp, lerp } from "./motion.js";
 import LAND from "./land.json";
 import C from "../video.json";
 import PALAVRAS from "../public/palavras.json";
@@ -78,7 +78,7 @@ function MapLayer({ t }) {
 
 const ITEMS = PN ? PN.itens.map((i) => [i.nome, i.valor, i.t, i.tValor]) : [];
 const MAIOR = Math.max(1, ...ITEMS.map((i) => i[1]));
-const PASSO = Math.min(L ? 105 : 135, (L ? 630 : 800) / Math.max(1, ITEMS.length));
+const PASSO = Math.min(L ? 105 : 135, 620 / Math.max(1, ITEMS.length));
 const count = (t, t0) => clamp(on(t, t0, { k: 30, d: 11 }) * 1.01, 0, 1);
 
 function Budget({ t }) {
@@ -87,10 +87,10 @@ function Budget({ t }) {
   const shown = t >= TL.total ? PN.total ?? sum : sum;
   return (
     <AbsoluteFill style={{ fontFamily: F, fontWeight: 800, color: PAPER, textTransform: "uppercase" }}>
-      <div style={{ position: "absolute", left: 70, top: L ? 40 : 90, fontSize: L ? 110 : 130, fontStyle: "italic", transform: `translateX(${(on(t, TL.orcamento + 0.2, POP) - 1) * 900}px)` }}>{PN.titulo}</div>
-      <div style={{ position: "absolute", left: 74, top: L ? 175 : 240, fontSize: L ? 40 : 46, color: Y, transform: `translateX(${(on(t, TL.pessoa, POP) - 1) * 900}px)` }}>{PN.subtitulo}</div>
+      <div style={{ position: "absolute", left: 70, top: L ? 60 : 230, fontSize: L ? 110 : 130, fontStyle: "italic", transform: `translateX(${(on(t, TL.orcamento + 0.2, POP) - 1) * 900}px)` }}>{PN.titulo}</div>
+      <div style={{ position: "absolute", left: 74, top: L ? 195 : 380, fontSize: L ? 40 : 46, color: Y, transform: `translateX(${(on(t, TL.pessoa, POP) - 1) * 900}px)` }}>{PN.subtitulo}</div>
       {ITEMS.map(([name, v, a, tv], i) => within(t, a) && (
-        <div key={name} style={{ position: "absolute", left: 70, width: L ? 1180 : 940, top: (L ? 260 : 345) + i * PASSO, transform: `translateX(${(1 - on(t, a, POP)) * 1100}px)` }}>
+        <div key={name} style={{ position: "absolute", left: 70, width: L ? 1180 : 940, top: (L ? 280 : 470) + i * PASSO, transform: `translateX(${(1 - on(t, a, POP)) * 1100}px)` }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
             <span style={{ fontSize: L ? 46 : 56 }}>{name}</span>
             <span style={{ fontSize: L ? 62 : 78, color: Y }}>R$ {t >= tv ? fmt(Math.round(v * count(t, tv))) : "…"}</span>
@@ -100,8 +100,8 @@ function Budget({ t }) {
           </div>
         </div>
       ))}
-      <div style={{ position: "absolute", left: 70, top: L ? 940 : 1165, fontFamily: "Inter", fontWeight: 500, fontSize: 26, textTransform: "none", color: "#ffffffa0" }}>{PN.nota}</div>
-      <div style={{ position: "absolute", left: L ? 1430 : 60, top: L ? 220 : 1500, transformOrigin: "left center", transform: `scale(${1 + 0.08 * big})` }}>
+      <div style={{ position: "absolute", left: 70, top: L ? 960 : 1110, fontFamily: "Inter", fontWeight: 500, fontSize: 26, textTransform: "none", color: "#ffffffa0" }}>{PN.nota}</div>
+      <div style={{ position: "absolute", left: L ? 1430 : 60, top: L ? 220 : 1210, transformOrigin: "left center", transform: `scale(${1 + 0.08 * big})` }}>
         <div style={{ fontSize: 60, color: Y }}>{t >= TL.total ? "Total ≈" : "Somando"}</div>
         <div style={{ fontSize: L ? 92 : 102, lineHeight: 1 }}>R$ {fmt(Math.round(shown))}</div>
         
@@ -119,13 +119,24 @@ PALAVRAS.reduce((bloco, p) => {
   return bloco;
 }, []).forEach((p, i, resto) => { if (i === 0) BLOCOS.push(resto); });
 
+// Trechos em que uma cena já põe texto na faixa da legenda: a legenda sai para não disputar com ela.
+// "legendas.nasCenas": true mantém a legenda sempre.
+const CENA_COM_TEXTO = [[Q ? Q.t : NUNCA, T.mapa + 0.6], [Math.min(T.voo + 0.6, TL.orcamento, TL.iria), Infinity]];
+const legendaLivre = (t) => LG.nasCenas || !CENA_COM_TEXTO.some(([a, b]) => within(t, a, b));
+
 function Legendas({ t }) {
   const bloco = BLOCOS.findLast((b) => t >= b[0].a);
-  if (!bloco || t > bloco[bloco.length - 1].b + 0.6) return null;
-  const top = { topo: H * 0.08, meio: H * 0.48, baixo: H * (L ? 0.82 : 0.73) }[LG.posicao] ?? LG.posicao;
+  if (!bloco || t > bloco[bloco.length - 1].b + 0.6 || !legendaLivre(t)) return null;
+  let top = { topo: H * 0.13, meio: H * 0.48, baixo: H * (L ? 0.82 : 0.7) }[LG.posicao] ?? LG.posicao;
+  let left = W * 0.06, right = W * (L ? 0.06 : 0.13); // 9:16: livre da coluna de botões dos apps
+  // Com o cartão de quem fala na tela: no 9:16 a legenda sobe acima dele; no 16:9 fica à esquerda dele.
+  if (cartaoNaTela(t)) {
+    if (L) right = W - CARTAO.left + 40;
+    else top = Math.min(top, CARTAO.top - LG.tamanho * 2.5);
+  }
   const contorno = "0 4px 18px rgba(0,0,0,.85), 0 0 5px #000, 0 0 2px #000";
   return (
-    <div style={{ position: "absolute", top, left: W * 0.06, right: W * 0.06, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: `4px ${LG.tamanho * 0.25}px`, transform: `translateY(${(1 - on(t, bloco[0].a, POP)) * 50}px)` }}>
+    <div style={{ position: "absolute", top, left, right, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: `4px ${LG.tamanho * 0.25}px`, transform: `translateY(${(1 - on(t, bloco[0].a, POP)) * 50}px)` }}>
       {bloco.map((p) => {
         const viva = t >= p.a && t < p.b, caixa = viva && LG.estilo === "caixa";
         return (
@@ -144,22 +155,37 @@ const CENAS = !!(M || PN || FIM || C.titulo);
 const TAKES = C.takes ?? [];
 const foto = (a) => /\.(jpe?g|png)$/i.test(a);
 
-function Take({ t, tk }) {
-  const s = on(t, tk.t, STD);
-  const estilo = { width: W, height: H, objectFit: "cover", transform: `scale(${1.1 - 0.1 * s + (foto(tk.arquivo) ? 0.02 * (t - tk.t) : 0)})` };
+// Um take emendado no seguinte fica na tela até a cortina do próximo cobrir tudo (sem fundo liso no meio);
+// o último de uma sequência sai com a cortina para o lado, revelando a fala.
+const EMENDA = 0.7, SAIDA = 0.6;
+// Take vizinho emendado (antes ou depois) e se ele mostra o cartão de quem fala.
+const vizinho = (i, antes) => TAKES.findIndex((o, j) => j !== i && Math.abs(antes ? o.t + o.dur - TAKES[i].t : o.t - TAKES[i].t - TAKES[i].dur) < 0.1);
+const comPessoa = (i) => i >= 0 && TAKES[i].pessoa !== false;
+const segue = (i) => vizinho(i, false) >= 0;
+const fimTake = (i) => TAKES[i].t + TAKES[i].dur + (segue(i) ? EMENDA : SAIDA);
+// Cartão de quem fala durante os takes: no 9:16 fica à esquerda, acima da faixa de botões e descrição dos apps.
+const CARTAO = L ? { w: 340, h: 380, left: W - 96 - 340, top: H - 60 - 380 } : { w: 360, h: 450, left: 50, top: H - 430 - 450 };
+const cartaoNaTela = (t) => TAKES.some((tk) => tk.pessoa !== false && within(t, tk.t, tk.t + tk.dur));
+
+function Take({ t, tk, i }) {
+  // Take no início do vídeo já começa na tela (o primeiro quadro é o gancho); os outros entram com cortina.
+  const s = tk.t < 0.1 ? 1 : on(t, tk.t, STD), saindo = !segue(i) ? on(t, tk.t + tk.dur, STD) : 0;
+  const estilo = { width: W, height: H, objectFit: "cover", transform: `scale(${1.1 - 0.1 * on(t, tk.t, STD) + (foto(tk.arquivo) ? 0.02 * (t - tk.t) : 0)})` };
   return (
-    <AbsoluteFill style={{ clipPath: `inset(0 ${(1 - s) * 100}% 0 0)`, overflow: "hidden" }}>
+    <AbsoluteFill style={{ clipPath: `inset(0 ${(1 - s) * 100}% 0 ${saindo * 100}%)`, overflow: "hidden", background: SEA }}>
       {foto(tk.arquivo) ? <Img src={staticFile(tk.arquivo)} style={estilo} />
         : <Sequence from={Math.round(tk.t * 30)} layout="none"><OffthreadVideo muted src={staticFile(tk.arquivo)} startFrom={Math.round((tk.inicio ?? 0) * 30)} style={estilo} /></Sequence>}
-      {tk.legenda && <Label x={W / 2} y={L ? 100 : 230} s={on(t, tk.t + 0.15, POP)} bg={Y} size={L ? 70 : 90}>{tk.legenda}</Label>}
+      {tk.legenda && within(t, tk.t, tk.t + tk.dur) && <Label x={W / 2} y={L ? 130 : 330} s={on(t, tk.t + (vizinho(i, true) >= 0 ? 0.3 : 0.15), POP) - on(t, tk.t + tk.dur - 0.25, UI)} bg={Y} size={L ? 70 : 90}>{tk.legenda}</Label>}
     </AbsoluteFill>
   );
 }
 
-function CartaoFala({ t, tk }) {
-  const w = L ? 340 : 380, h = L ? 380 : 480;
+
+function CartaoFala({ t, tk, i }) {
+  const entra = comPessoa(vizinho(i, true)) ? 1 : on(t, tk.t + 0.1, POP);
+  const s = entra - (comPessoa(vizinho(i, false)) ? 0 : on(t, tk.t + tk.dur - 0.2, UI));
   return (
-    <div style={{ position: "absolute", right: 40, bottom: 40, width: w, height: h, borderRadius: 32, overflow: "hidden", border: `8px solid ${Y}`, transform: `scale(${on(t, tk.t + 0.1, POP)})`, transformOrigin: "bottom right" }}>
+    <div style={{ position: "absolute", left: CARTAO.left, top: CARTAO.top, width: CARTAO.w, height: CARTAO.h, borderRadius: 32, overflow: "hidden", border: `8px solid ${Y}`, transform: `scale(${Math.max(0, s)})`, transformOrigin: L ? "bottom right" : "bottom left" }}>
       <Sequence from={0} layout="none"><OffthreadVideo muted src={staticFile("original.mp4")} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></Sequence>
     </div>
   );
@@ -216,22 +242,22 @@ function Film({ pw, ph }) {
       </div>}
 
       {Q && within(t, Q.t, T.mapa + 0.6) && (
-        <Label x={L ? 600 : 540} y={(L ? 170 : 220) - on(t, T.mapa) * 500} s={on(t, Q.t, POP)} bg={Y} size={130}>{Q.texto}</Label>
+        <Label x={L ? 600 : 540} y={(L ? 170 : 330) - on(t, T.mapa) * 600} s={on(t, Q.t, POP)} bg={Y} size={130}>{Q.texto}</Label>
       )}
       {within(t, T.custa, T.mapa + 0.6) && (
-        <Label x={L ? 600 : 540} y={(L ? 880 : 1690) + on(t, T.mapa) * 500} s={on(t, T.custa, POP)} size={120}>{Q.selo}</Label>
+        <Label x={L ? 600 : 540} y={(L ? 880 : 1440) + on(t, T.mapa) * 700} s={on(t, T.custa, POP)} size={120}>{Q.selo}</Label>
       )}
       {within(t, T.voo + 0.6, TL.orcamento + 0.6) && (
-        <div style={{ position: "absolute", left: 60, top: L ? 690 : 1460, transform: `translateX(${(on(t, T.voo + 0.6, POP) - 1 - on(t, TL.orcamento)) * 600}px)`, fontFamily: F, color: PAPER, fontWeight: 800, lineHeight: 0.95, textTransform: "uppercase" }}>
+        <div style={{ position: "absolute", left: 60, top: L ? 690 : 1150, transform: `translateX(${(on(t, T.voo + 0.6, POP) - 1 - on(t, TL.orcamento)) * 600}px)`, fontFamily: F, color: PAPER, fontWeight: 800, lineHeight: 0.95, textTransform: "uppercase" }}>
           <div style={{ fontSize: 58, color: Y }}>Voo direto</div>
           <div style={{ fontSize: L ? 180 : 230 }}>{Math.round((RT?.horas ?? 0) * clamp(on(t, T.voo + 0.6, { k: 5, d: 4.5 }) * 1.04, 0, 1))}h</div>
           <div style={{ fontSize: 58 }}>aproximadamente</div>
         </div>
       )}
-      {within(t, TL.iria) && <Label x={L ? 575 : 540} y={L ? 180 : 220} s={on(t, TL.iria + 0.3, POP)} bg={Y} size={130}>{FIM.chamada}</Label>}
-      {within(t, TL.comenta) && <Label x={L ? 575 : 540} y={L ? 880 : 1700} s={on(t, TL.comenta, POP)} size={92}>{FIM.comenta}</Label>}
-      {TAKES.map((tk, i) => within(t, tk.t, tk.t + tk.dur) && <Take key={i} t={t} tk={tk} />)}
-      {TAKES.map((tk, i) => tk.pessoa !== false && within(t, tk.t, tk.t + tk.dur) && <CartaoFala key={i} t={t} tk={tk} />)}
+      {within(t, TL.iria) && <Label x={L ? 575 : 540} y={L ? 180 : 330} s={on(t, TL.iria + 0.3, POP)} bg={Y} size={130}>{FIM.chamada}</Label>}
+      {within(t, TL.comenta) && <Label x={L ? 575 : 540} y={L ? 880 : 1440} s={on(t, TL.comenta, POP)} size={92}>{FIM.comenta}</Label>}
+      {TAKES.map((tk, i) => [tk, i]).sort((a, b) => a[0].t - b[0].t).map(([tk, i]) => within(t, tk.t, fimTake(i)) && <Take key={i} t={t} tk={tk} i={i} />)}
+      {TAKES.map((tk, i) => tk.pessoa !== false && within(t, tk.t, tk.t + tk.dur) && <CartaoFala key={i} t={t} tk={tk} i={i} />)}
       {LG.ativo && <Legendas t={t} />}
     </AbsoluteFill>
   );
