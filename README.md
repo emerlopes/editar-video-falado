@@ -84,6 +84,8 @@ sh scripts/render.sh meu-projeto
 
 ## Licenças
 
+O código desta skill é MIT (arquivo `LICENSE`). Os itens abaixo seguem as próprias licenças.
+
 - [Remotion](https://remotion.dev/license): grátis para pessoas e empresas pequenas; empresas maiores precisam de licença.
 - Fontes Barlow Condensed e Inter: SIL Open Font License (arquivos `OFL-*.txt`).
 - Mapa: [Natural Earth](https://www.naturalearthdata.com/), domínio público.
