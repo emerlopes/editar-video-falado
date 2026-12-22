@@ -1,0 +1,50 @@
+name: Problema
+description: Algo não funciona ou o vídeo saiu errado
+labels: ["problema"]
+body:
+  - type: markdown
+    attributes:
+      value: Obrigado por avisar. Não anexe vídeos com pessoas que não autorizaram; um print da folha de quadros basta.
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu
+      description: O que você esperava e o que saiu.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      description: Comandos que rodou e o trecho do `video.json` envolvido.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: erro
+    attributes:
+      label: Mensagem de erro
+      description: Cole a saída do terminal, se houver.
+      render: shell
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Sistema
+      options: [macOS 26 ou mais novo, macOS antigo, Windows, Linux]
+    validations:
+      required: true
+  - type: dropdown
+    id: formato
+    attributes:
+      label: Formato
+      options: [shorts (9:16), youtube (16:9), os dois]
+  - type: input
+    id: versoes
+    attributes:
+      label: Versões
+      description: Saída de `python scripts/sistema.py` e `node --version`.
+  - type: textarea
+    id: folha
+    attributes:
+      label: Folha de quadros ou print
+      description: Opcional. Veja "Como testar" no README.

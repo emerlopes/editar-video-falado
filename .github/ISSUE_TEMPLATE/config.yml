@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Como usar a skill
+    url: https://github.com/emerlopes/editar-video-falado#como-usar
+    about: Dúvidas de instalação e uso estão no README.

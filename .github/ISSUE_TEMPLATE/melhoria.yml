@@ -1,0 +1,39 @@
+name: Melhoria ou cena nova
+description: Sugira uma mudança na skill antes de começar a programar
+labels: ["melhoria"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema resolve
+      description: Para quem e em que situação.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: O que muda. Se for campo novo no `video.json`, diga o nome e o valor padrão.
+    validations:
+      required: true
+  - type: dropdown
+    id: parte
+    attributes:
+      label: Parte afetada
+      multiple: true
+      options: [SKILL.md (instruções do Claude), modelo (visual), scripts (corte, transcrição, recorte, som, render), exemplos, README]
+    validations:
+      required: true
+  - type: textarea
+    id: referencia
+    attributes:
+      label: Referência
+      description: Opcional. Link ou imagem de um vídeo com o efeito que você quer.
+  - type: checkboxes
+    id: combinado
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: Li "Como colaborar" no README
+          required: true
+        - label: A ideia precisa de dependência nova

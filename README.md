@@ -230,7 +230,7 @@ Sugestões e correções são bem-vindas. Para o projeto continuar organizado, s
 1. Faça um fork e crie um branch a partir de `main`, com nome curto e o tipo na frente: `corrige/legenda-sobre-cartao`, `cena/grafico-de-barras`, `docs/instalacao-linux`.
 2. Faça a mudança seguindo as regras abaixo.
 3. Teste com uma gravação sua (veja "Como testar").
-4. Abra o pull request para `main` preenchendo o modelo abaixo.
+4. Abra o pull request para `main` preenchendo o modelo que aparece.
 
 ### Onde fica cada coisa
 
@@ -269,26 +269,9 @@ Se a mudança é no modelo, lembre que o `preparar.py` não sobrescreve arquivos
 
 Uma linha curta em pt-BR dizendo o que mudou, no presente: `Legenda sobe acima do cartão nos takes`. Se precisar, explique o porquê nas linhas seguintes.
 
-### Modelo de pull request
+### Modelos de issue e pull request
 
-```markdown
-## O que muda
-(uma ou duas frases)
-
-## Por quê
-(o problema que resolve ou a issue)
-
-## Como testei
-- Sistema: macOS / Windows / Linux
-- Formato: shorts / youtube
-- Folha de quadros: (imagem)
-
-## Checklist
-- [ ] Uma mudança só
-- [ ] README e SKILL.md atualizados, se preciso
-- [ ] Campo novo é opcional e tem padrão
-- [ ] Sem vídeos, fotos ou dados pessoais
-```
+Ao abrir uma issue, escolha **Problema** ou **Melhoria ou cena nova**; ao abrir um pull request, o modelo com checklist aparece sozinho. Os arquivos ficam em `.github/`.
 
 ## Licenças
 
