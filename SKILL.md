@@ -33,6 +33,14 @@ Pergunte de uma vez (com a ferramenta de perguntas, se houver), oferecendo uma r
 
 O que a pessoa não responder, **você escolhe** pelo tema e pelo tom do vídeo e diz o que escolheu. Grave as escolhas no `video.json`; não deixe `"tema": "auto"` quando você souber o assunto. Depois da prévia, pergunte se o som está alto, baixo ou combinando e ajuste.
 
+## Takes de lugares
+
+Pergunte se há takes e em qual pasta. Antes de gravar, passe as orientações de "Como gravar os takes" do README.
+
+- **Sobre a fala:** depois do `preparar.py`, rode `python <skill>/scripts/takes.py <pasta> <projeto>`. **Olhe** cada `tmp/takes/*.jpg` para escolher `inicio` (evite quadro tremido ou escuro). Em `video.json`, `takes[].t` é o segundo em que o lugar é citado em `tmp/palavras.txt`. Não cubra o começo nem o final da fala.
+- **Sem fala:** `python <skill>/scripts/montar.py <pasta> <projeto> [s por take] [shorts|youtube]`, ajuste ordem, `inicio` e `legenda`, e rode `render.py`.
+- Você vê só quadros, não o movimento: peça para a pessoa conferir na prévia.
+
 ## Fluxo
 
 1. **Roteiro**, se a pessoa ainda não gravou: 30 a 60 s, texto corrido para teleprompter e uma tabela curta com a animação de cada trecho. Valores, datas e fatos vêm de pesquisa; estimativa é dita como estimativa.

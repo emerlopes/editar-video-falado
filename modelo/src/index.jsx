@@ -1,5 +1,5 @@
 import React from "react";
-import { registerRoot, Composition, AbsoluteFill, OffthreadVideo, Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { registerRoot, Composition, AbsoluteFill, OffthreadVideo, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont } from "@remotion/fonts";
 import { spring, track, STD, HEAVY, clamp, lerp } from "./motion.js";
 import LAND from "./land.json";
@@ -140,6 +140,31 @@ function Legendas({ t }) {
 const FUNDO = C.fundo ?? "animado";
 const CENAS = !!(M || PN || FIM || C.titulo);
 
+// Takes de lugares: cobrem a tela enquanto a fala continua. "pessoa": false esconde o cartão com quem fala.
+const TAKES = C.takes ?? [];
+const foto = (a) => /\.(jpe?g|png)$/i.test(a);
+
+function Take({ t, tk }) {
+  const s = on(t, tk.t, STD);
+  const estilo = { width: W, height: H, objectFit: "cover", transform: `scale(${1.1 - 0.1 * s + (foto(tk.arquivo) ? 0.02 * (t - tk.t) : 0)})` };
+  return (
+    <AbsoluteFill style={{ clipPath: `inset(0 ${(1 - s) * 100}% 0 0)`, overflow: "hidden" }}>
+      {foto(tk.arquivo) ? <Img src={staticFile(tk.arquivo)} style={estilo} />
+        : <Sequence from={Math.round(tk.t * 30)} layout="none"><OffthreadVideo muted src={staticFile(tk.arquivo)} startFrom={Math.round((tk.inicio ?? 0) * 30)} style={estilo} /></Sequence>}
+      {tk.legenda && <Label x={W / 2} y={L ? 100 : 230} s={on(t, tk.t + 0.15, POP)} bg={Y} size={L ? 70 : 90}>{tk.legenda}</Label>}
+    </AbsoluteFill>
+  );
+}
+
+function CartaoFala({ t, tk }) {
+  const w = L ? 340 : 380, h = L ? 380 : 480;
+  return (
+    <div style={{ position: "absolute", right: 40, bottom: 40, width: w, height: h, borderRadius: 32, overflow: "hidden", border: `8px solid ${Y}`, transform: `scale(${on(t, tk.t + 0.1, POP)})`, transformOrigin: "bottom right" }}>
+      <Sequence from={0} layout="none"><OffthreadVideo muted src={staticFile("original.mp4")} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></Sequence>
+    </div>
+  );
+}
+
 function Film({ pw, ph }) {
   const t = useT();
   const toMap = on(t, T.mapa, STD), end = on(t, TL.iria, STD), toCard = on(t, T.voo, STD) - end;
@@ -160,7 +185,7 @@ function Film({ pw, ph }) {
   return (
     <AbsoluteFill style={{ background: FUNDO === "verde" ? "#00B140" : FUNDO.startsWith("#") ? FUNDO : SEA }}>
       {FUNDO === "original" && <OffthreadVideo muted src={staticFile("original.mp4")} style={{ width: W, height: H, objectFit: (pw > ph) === L ? "cover" : "contain" }} />}
-      {!["animado", "verde", "original"].includes(FUNDO) && !FUNDO.startsWith("#") && <Img src={staticFile(FUNDO)} style={{ width: W, height: H, objectFit: "cover" }} />}
+      {!["animado", "verde", "original", "takes"].includes(FUNDO) && !FUNDO.startsWith("#") && <Img src={staticFile(FUNDO)} style={{ width: W, height: H, objectFit: "cover" }} />}
       {/* cena 1: cenário com palavra gigante atrás da pessoa */}
       {FUNDO === "animado" && C.titulo && <AbsoluteFill style={{ background: ABERTURA }}>
         {Array.from({ length: L ? 6 : 9 }, (_, i) => (
@@ -186,7 +211,7 @@ function Film({ pw, ph }) {
       )}
 
       {toCard > 0.01 && <div style={{ position: "absolute", left: x, top: cardTop, width: w, height: bottom - cardTop, background: Y, borderRadius: 40, opacity: clamp(toCard * 4, 0, 1) }} />}
-      {FUNDO !== "original" && <div style={{ position: "absolute", left: x, top: 0, width: w, height: bottom, overflow: "hidden", borderRadius: `0 0 ${40 * toCard}px ${40 * toCard}px` }}>
+      {FUNDO !== "original" && FUNDO !== "takes" && <div style={{ position: "absolute", left: x, top: 0, width: w, height: bottom, overflow: "hidden", borderRadius: `0 0 ${40 * toCard}px ${40 * toCard}px` }}>
         <OffthreadVideo transparent muted src={staticFile("pessoa.webm")} style={{ position: "absolute", left: cx - x - imgW / 2, top: bottom - imgH + lift, width: imgW, height: imgH, maxWidth: "none", filter: "contrast(1.06) saturate(1.05)", maskImage: mascara, WebkitMaskImage: mascara }} />
       </div>}
 
@@ -205,6 +230,8 @@ function Film({ pw, ph }) {
       )}
       {within(t, TL.iria) && <Label x={L ? 575 : 540} y={L ? 180 : 220} s={on(t, TL.iria + 0.3, POP)} bg={Y} size={130}>{FIM.chamada}</Label>}
       {within(t, TL.comenta) && <Label x={L ? 575 : 540} y={L ? 880 : 1700} s={on(t, TL.comenta, POP)} size={92}>{FIM.comenta}</Label>}
+      {TAKES.map((tk, i) => within(t, tk.t, tk.t + tk.dur) && <Take key={i} t={t} tk={tk} />)}
+      {TAKES.map((tk, i) => tk.pessoa !== false && within(t, tk.t, tk.t + tk.dur) && <CartaoFala key={i} t={t} tk={tk} />)}
       {LG.ativo && <Legendas t={t} />}
     </AbsoluteFill>
   );

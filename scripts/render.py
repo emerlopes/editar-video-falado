@@ -16,7 +16,7 @@ def run(*cmd, **kw):
 
 
 C = json.loads((P / "video.json").read_text(encoding="utf-8"))
-if C.get("fundo") != "original" and not (P / "public/pessoa.webm").exists():
+if C.get("fundo") not in ("original", "takes") and not (P / "public/pessoa.webm").exists():
     sys.exit('sem recorte: use "fundo": "original" no video.json ou rode preparar.py sem --sem-recorte')
 legendas.gerar(P)
 vol_musica, vol_efeitos = nivel(C, "musica"), nivel(C, "efeitos")

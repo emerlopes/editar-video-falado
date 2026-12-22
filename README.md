@@ -119,12 +119,52 @@ Cada arquivo em `exemplos/` é um `video.json`. Copie um sobre o do seu projeto,
 
 Para `recorte-com-cenario.json`, ponha a imagem em `meu-projeto/public/cenario.jpg`. Só para legendas, use `--sem-recorte` no `preparar.py`: é muito mais rápido.
 
+## Takes de lugares
+
+Dois usos:
+
+1. **Sobre a sua fala:** o take cobre a tela quando você cita o lugar, e você continua num cartão no canto.
+2. **Montagem só com música:** sem fala, os takes em sequência com o nome de cada lugar.
+
+Peça assim: "Edite este vídeo e coloque os takes da pasta `viagem/` quando eu falar de cada lugar" ou "Faça uma montagem com os takes da pasta `viagem/`".
+
+```bash
+python scripts/takes.py pasta-dos-takes meu-projeto
+```
+
+```bash
+python scripts/montar.py pasta-dos-takes meu-projeto 2.4 shorts
+```
+
+No `video.json`:
+
+```json
+"takes": [{ "arquivo": "takes/magic-kingdom.mp4", "t": 5.2, "dur": 2.5, "inicio": 1.0, "legenda": "Magic Kingdom", "pessoa": true }]
+```
+
+`t` é quando o take entra, `dur` quanto fica, `inicio` de que segundo do take começa e `pessoa: false` esconde o seu cartão.
+
+### Como gravar os takes para sair uma boa edição
+
+- **Orientação:** em pé para Shorts, deitado para YouTube. Não misture: o take é cortado para preencher a tela.
+- **Duração:** 5 a 10 segundos cada. A edição usa 2 a 4 segundos do melhor trecho.
+- **Firmeza:** segure parado 2 segundos antes e depois de mover. Use as duas mãos.
+- **Movimento:** um só por take, lento (girar ou andar para a frente). Sem zoom do celular.
+- **Variedade:** para cada lugar, um plano aberto, um médio e um detalhe.
+- **Imagem:** limpe a lente, 1080p ou 4K, 30 fps, com **HDR desligado** (HDR sai lavado).
+- **Luz:** o sol às suas costas ou de lado, não contra a câmera.
+- **Nome do arquivo:** o nome do lugar (`magic-kingdom.mov`). Vira o título na tela e ajuda o Claude a saber onde usar.
+- **Som:** o áudio dos takes é descartado.
+- **Fotos:** JPG ou PNG (no iPhone, converta HEIC antes).
+- **Pessoas:** evite rostos de desconhecidos em destaque.
+
 ## Configurações (`video.json`)
 
 | Campo | Valores |
 |---|---|
 | `formato` | `shorts` (9:16), `youtube` (16:9) |
-| `fundo` | `animado`, `verde`, `original`, cor `#112233` ou imagem em `public/` |
+| `takes` | lista de takes de lugares (acima) |
+| `fundo` | `animado`, `verde`, `original`, `takes`, cor `#112233` ou imagem em `public/` |
 | `pessoa.posicao` | `centro`, `direita`, `esquerda` |
 | `legendas.ativo` | `true`, `false` |
 | `legendas.tamanho` | em pixels (padrão: 90 no vertical, 64 no YouTube) |

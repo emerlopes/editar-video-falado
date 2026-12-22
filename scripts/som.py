@@ -83,5 +83,6 @@ if __name__ == "__main__":
     if C.get("rota"): cues += [(C["rota"]["t"], "swish"), (C["rota"]["tHoras"], "ding")]
     if C.get("painel"):
         cues += [(C["painel"]["t"], "whoosh")] + [(i["tValor"], "plim") for i in C["painel"]["itens"]] + [(C["painel"]["tTotal"], "ding")]
+    cues += [(tk["t"], "swish") for tk in C.get("takes", [])]
     if C.get("fim"): cues += [(C["fim"]["t"], "whoosh")]
     json.dump([{"t": t, "type": k} for t, k in cues], open(f"{P}/tmp/cues.json", "w"))
