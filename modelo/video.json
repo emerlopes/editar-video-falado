@@ -1,4 +1,5 @@
 {
+  "formato": "shorts",
   "titulo": "ORLANDO",
   "pergunta": { "texto": "Quanto custa?", "t": 1.4, "selo": "R$ ??.???", "tSelo": 2.0 },
   "mapa": { "t": 2.85, "destino": { "nome": "Orlando", "lon": -81.38, "lat": 28.54 }, "tDestino": 3.9, "regiao": "Flórida · EUA", "tRegiao": 5.35 },

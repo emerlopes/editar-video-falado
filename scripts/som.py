@@ -2,7 +2,7 @@
 import json, os, sys, wave
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from synth import Mix
-P = sys.argv[1]; C = json.load(open(f"{P}/video.json"))
+P = sys.argv[1]; C = json.load(open(f"{P}/video.json", encoding="utf-8"))
 with wave.open(f"{P}/tmp/voz.wav") as w: DUR = w.getnframes() / w.getframerate()
 beat = 0.6; mx = Mix(DUR, 7)
 CH = [(45,[69,72,76]),(41,[65,69,72]),(48,[64,67,72]),(43,[62,67,71])]
