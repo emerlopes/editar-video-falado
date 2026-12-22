@@ -216,6 +216,80 @@ python scripts/render.py meu-projeto
 - O Claude não ouve o áudio: confira os cortes e o volume antes de publicar.
 - Confira números e preços antes de publicar.
 
+## Como colaborar
+
+Sugestões e correções são bem-vindas. Para o projeto continuar organizado, siga este padrão.
+
+### Antes de começar
+
+- Para mudança grande (cena nova, novo campo no `video.json`, novo script), abra uma **issue** antes, dizendo o que quer mudar e por quê. Correção pequena pode ir direto para pull request.
+- Uma mudança por pull request. Não misture correção de bug com cena nova.
+
+### Passo a passo
+
+1. Faça um fork e crie um branch a partir de `main`, com nome curto e o tipo na frente: `corrige/legenda-sobre-cartao`, `cena/grafico-de-barras`, `docs/instalacao-linux`.
+2. Faça a mudança seguindo as regras abaixo.
+3. Teste com uma gravação sua (veja "Como testar").
+4. Abra o pull request para `main` preenchendo o modelo abaixo.
+
+### Onde fica cada coisa
+
+| Pasta ou arquivo | O que é | Quem lê |
+|---|---|---|
+| `SKILL.md` | Instruções para o Claude | Claude |
+| `README.md` | Instruções para pessoas | Pessoas |
+| `scripts/` | Corte, transcrição, recorte, som e render | Python e Node |
+| `modelo/` | Projeto Remotion copiado para cada vídeo (`src/index.jsx` é o visual) | Remotion |
+| `exemplos/` | `video.json` prontos | Pessoas e Claude |
+
+### Regras
+
+- **Idioma:** textos, comentários, mensagens dos scripts e nomes em pt-BR.
+- **`SKILL.md` curto e no imperativo:** cada linha diz ao Claude o que fazer. Explicação longa vai para o README.
+- **Campo novo no `video.json`:** opcional, com valor padrão que mantém o comportamento atual, documentado na tabela "Configurações" e, se fizer sentido, num arquivo de `exemplos/`.
+- **Visual:** movimento só com molas de `modelo/src/motion.js` (sem CSS transition, sem `Math.random`); textos fora das áreas seguras do 9:16 (220 px em cima, 420 px embaixo, 140 px à direita); legenda não pode cobrir texto de cena. Funciona nos dois formatos, `shorts` e `youtube`.
+- **Mac e Windows:** script novo funciona nos dois motores (`nativo` e `portatil`). Se só puder testar em um, diga no pull request.
+- **Dependências:** não adicione dependência nova sem combinar na issue.
+- **Nada pessoal no repositório:** sem vídeos, áudios, fotos de pessoas, chaves ou caminhos da sua máquina. O `.gitignore` já bloqueia `*.mp4`, `*.mov`, `*.webm`, `*.wav`, `tmp/` e `out/`.
+- **Música e mapas:** só material próprio, gerado em código ou de domínio público. Diga a licença no pull request.
+
+### Como testar
+
+1. Instale sua versão como skill (ou rode os scripts direto, como em "Uso manual").
+2. Rode `preparar.py` numa gravação sua de 20 a 60 s e renderize com o `video.json` que exercita a mudança.
+3. Gere a folha de quadros e olhe:
+   ```bash
+   ffmpeg -i meu-projeto/out/final.mp4 -vf "fps=1,scale=270:-1,tile=6x5" -frames:v 1 folha.jpg
+   ```
+4. Assista ao vídeo com som para conferir transições e volume.
+
+Se a mudança é no modelo, lembre que o `preparar.py` não sobrescreve arquivos de um projeto que já existe: copie o `modelo/src/index.jsx` novo para o projeto de teste ou crie um projeto novo.
+
+### Mensagem de commit
+
+Uma linha curta em pt-BR dizendo o que mudou, no presente: `Legenda sobe acima do cartão nos takes`. Se precisar, explique o porquê nas linhas seguintes.
+
+### Modelo de pull request
+
+```markdown
+## O que muda
+(uma ou duas frases)
+
+## Por quê
+(o problema que resolve ou a issue)
+
+## Como testei
+- Sistema: macOS / Windows / Linux
+- Formato: shorts / youtube
+- Folha de quadros: (imagem)
+
+## Checklist
+- [ ] Uma mudança só
+- [ ] README e SKILL.md atualizados, se preciso
+- [ ] Campo novo é opcional e tem padrão
+- [ ] Sem vídeos, fotos ou dados pessoais
+```
+
 ## Licenças
 
 O código desta skill é MIT (arquivo `LICENSE`). Os itens abaixo seguem as próprias licenças.
