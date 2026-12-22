@@ -1,0 +1,20 @@
+{
+  "formato": "youtube",
+  "fundo": "cenario.jpg",
+  "pessoa": {
+    "posicao": "direita"
+  },
+  "legendas": {
+    "ativo": true,
+    "tamanho": 56,
+    "estilo": "contorno",
+    "maiusculas": false,
+    "fonte": "Inter",
+    "maxPalavras": 6
+  },
+  "som": {
+    "tema": "auto",
+    "musica": "baixo",
+    "efeitos": "desligado"
+  }
+}

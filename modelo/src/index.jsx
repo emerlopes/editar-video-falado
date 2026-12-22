@@ -1,9 +1,10 @@
 import React from "react";
-import { registerRoot, Composition, AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { registerRoot, Composition, AbsoluteFill, OffthreadVideo, Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont } from "@remotion/fonts";
 import { spring, track, STD, HEAVY, clamp, lerp } from "./motion.js";
 import LAND from "./land.json";
 import C from "../video.json";
+import PALAVRAS from "../public/palavras.json";
 
 const barlow = (file, weight, style = "normal") => loadFont({ family: "Barlow Condensed", url: staticFile(`fonts/${file}`), weight, style });
 barlow("BarlowCondensed-Bold.ttf", "700"); barlow("BarlowCondensed-ExtraBold.ttf", "800"); barlow("BarlowCondensed-ExtraBoldItalic.ttf", "800", "italic");
@@ -19,7 +20,8 @@ const M = C.mapa, RT = C.rota, PN = C.painel, FIM = C.fim, Q = C.pergunta;
 const L = C.formato === "youtube";
 const W = L ? 1920 : 1080, H = L ? 1080 : 1920;
 const MX = L ? 700 : 540; // centro horizontal do mapa e do conteúdo
-const Y = "#FFD23F", PAPER = "#FFF8EC", SEA = "#0E2233", GROUND = "#27485F", F = "Barlow Condensed";
+const CORES = C.cores ?? {};
+const Y = CORES.destaque ?? "#FFD23F", PAPER = CORES.claro ?? "#FFF8EC", SEA = CORES.escuro ?? "#0E2233", ABERTURA = CORES.abertura ?? "#B8431F", GROUND = "#27485F", F = "Barlow Condensed";
 const ORL = M ? [M.destino.lon, M.destino.lat] : [0, 0], SP = RT ? [RT.origem.lon, RT.origem.lat] : ORL;
 const T = { custa: Q?.tSelo ?? NUNCA, mapa: M?.t ?? NUNCA, orlando: M?.tDestino ?? NUNCA, florida: M?.tRegiao ?? NUNCA, voo: RT?.t ?? NUNCA, horas: RT?.tHoras ?? NUNCA };
 const TL = { orcamento: PN?.t ?? NUNCA, pessoa: PN?.tSubtitulo ?? NUNCA, total: PN?.tTotal ?? NUNCA, iria: FIM?.t ?? NUNCA, comenta: FIM?.tComenta ?? NUNCA };
@@ -108,11 +110,42 @@ function Budget({ t }) {
   );
 }
 
+// Legendas: blocos curtos, quebrando em pontuação; a palavra falada ganha destaque.
+const LG = { ativo: false, tamanho: L ? 64 : 90, posicao: "baixo", cor: PAPER, destaque: Y, maxPalavras: 3, maiusculas: true, fonte: F, estilo: "caixa", ...C.legendas };
+const BLOCOS = [];
+PALAVRAS.reduce((bloco, p) => {
+  bloco.push(p);
+  if (/[.,?!]$/.test(p.w) || bloco.length >= LG.maxPalavras) { BLOCOS.push(bloco); return []; }
+  return bloco;
+}, []).forEach((p, i, resto) => { if (i === 0) BLOCOS.push(resto); });
+
+function Legendas({ t }) {
+  const bloco = BLOCOS.findLast((b) => t >= b[0].a);
+  if (!bloco || t > bloco[bloco.length - 1].b + 0.6) return null;
+  const top = { topo: H * 0.08, meio: H * 0.48, baixo: H * (L ? 0.82 : 0.73) }[LG.posicao] ?? LG.posicao;
+  const contorno = "0 4px 18px rgba(0,0,0,.85), 0 0 5px #000, 0 0 2px #000";
+  return (
+    <div style={{ position: "absolute", top, left: W * 0.06, right: W * 0.06, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: `4px ${LG.tamanho * 0.25}px`, transform: `translateY(${(1 - on(t, bloco[0].a, POP)) * 50}px)` }}>
+      {bloco.map((p) => {
+        const viva = t >= p.a && t < p.b, caixa = viva && LG.estilo === "caixa";
+        return (
+          <span key={p.a} style={{ fontFamily: LG.fonte, fontWeight: 800, fontSize: LG.tamanho, lineHeight: 1.12, textTransform: LG.maiusculas ? "uppercase" : "none", padding: "0 12px", borderRadius: 12, background: caixa ? LG.destaque : "transparent", color: caixa ? SEA : viva ? LG.destaque : LG.cor, textShadow: caixa ? "none" : contorno }}>{p.w}</span>
+        );
+      })}
+    </div>
+  );
+}
+
+// Fundo: "animado" (cenas), "verde" (chroma key), "original" (sem recorte), "#rrggbb" ou uma imagem em public/.
+const FUNDO = C.fundo ?? "animado";
+const CENAS = !!(M || PN || FIM || C.titulo);
+
 function Film({ pw, ph }) {
   const t = useT();
   const toMap = on(t, T.mapa, STD), end = on(t, TL.iria, STD), toCard = on(t, T.voo, STD) - end;
   // Tela cheia → cartão no canto (cabeça saindo da moldura). A imagem é posicionada pela altura e pelo centro.
-  const cheio = { cx: L ? 1450 : 540, h: L ? (ph > pw ? 1280 : 1080) : 1920 };
+  const lado = C.pessoa?.posicao ?? (L && CENAS && FUNDO === "animado" ? "direita" : "centro");
+  const cheio = { cx: lado === "direita" ? W * 0.755 : lado === "esquerda" ? W * 0.245 : W / 2, h: L ? (ph > pw ? 1280 : 1080) : 1920 };
   const cartao = L
     ? { x: 1430, w: 430, base: 1040, alt: 360, h: ph > pw ? 765 : 520 }
     : { x: 480, w: 560, base: 1870, alt: 440, h: 996 };
@@ -123,20 +156,22 @@ function Film({ pw, ph }) {
   const cardTop = bottom - lerp(H, cartao.alt, toCard);
   const wipe = toMap * 2300;
   // Bordas laterais suaves no 16:9, onde a gravação não preenche a tela.
-  const mascara = L && toCard < 0.5 ? "linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent)" : undefined;
+  const mascara = L && FUNDO === "animado" && toCard < 0.5 ? "linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent)" : undefined;
   return (
-    <AbsoluteFill style={{ background: SEA }}>
+    <AbsoluteFill style={{ background: FUNDO === "verde" ? "#00B140" : FUNDO.startsWith("#") ? FUNDO : SEA }}>
+      {FUNDO === "original" && <OffthreadVideo muted src={staticFile("original.mp4")} style={{ width: W, height: H, objectFit: (pw > ph) === L ? "cover" : "contain" }} />}
+      {!["animado", "verde", "original"].includes(FUNDO) && !FUNDO.startsWith("#") && <Img src={staticFile(FUNDO)} style={{ width: W, height: H, objectFit: "cover" }} />}
       {/* cena 1: cenário com palavra gigante atrás da pessoa */}
-      <AbsoluteFill style={{ background: "#B8431F" }}>
+      {FUNDO === "animado" && C.titulo && <AbsoluteFill style={{ background: ABERTURA }}>
         {Array.from({ length: L ? 6 : 9 }, (_, i) => (
           <div key={i} style={{ position: "absolute", top: 120 + i * 200, left: -400 + (i % 2 ? 1 : -1) * t * 70, whiteSpace: "nowrap", fontFamily: F, fontWeight: 800, fontSize: 170, color: "#ffffff17", textTransform: "uppercase" }}>{`${C.titulo} ✈ `.repeat(L ? 8 : 5)}</div>
         ))}
         <div style={{ position: "absolute", top: L ? 320 : 370, left: 0, width: L ? 1200 : "100%", textAlign: "center", fontFamily: F, fontWeight: 800, fontStyle: "italic", fontSize: Math.min(330, (L ? 2100 : 2300) / C.titulo.length), lineHeight: 1, color: PAPER, transform: `translateY(${(1 - on(t, 0.05, HEAVY)) * 900}px)` }}>{C.titulo}</div>
-      </AbsoluteFill>
+      </AbsoluteFill>}
       {/* cena 2 e 3: o mapa abre em círculo a partir do centro */}
-      <AbsoluteFill style={{ clipPath: `circle(${wipe}px at ${MX}px 500px)`, background: SEA }}>
+      {M && <AbsoluteFill style={{ clipPath: `circle(${wipe}px at ${MX}px 500px)`, background: SEA }}>
         <MapLayer t={t} />
-      </AbsoluteFill>
+      </AbsoluteFill>}
 
       {within(t, TL.orcamento) && (
         <AbsoluteFill style={{ clipPath: `circle(${on(t, TL.orcamento) * 2300}px at ${MX}px 500px)`, background: SEA }}>
@@ -144,16 +179,16 @@ function Film({ pw, ph }) {
         </AbsoluteFill>
       )}
       {within(t, TL.iria) && (
-        <AbsoluteFill style={{ clipPath: `circle(${end * 2300}px at ${W / 2}px ${H / 2}px)`, background: "#B8431F" }}>
+        <AbsoluteFill style={{ clipPath: `circle(${end * 2300}px at ${W / 2}px ${H / 2}px)`, background: ABERTURA }}>
           <div style={{ position: "absolute", top: L ? 340 : 390, left: 0, width: L ? 1150 : "100%", textAlign: "center", fontFamily: F, fontWeight: 800, fontStyle: "italic", fontSize: Math.min(290, 2300 / FIM.destaque.length), lineHeight: 1, color: PAPER, transform: `translateY(${(1 - on(t, TL.iria + 0.1, HEAVY)) * 900}px)` }}>{FIM.destaque}</div>
           <div style={{ position: "absolute", top: (L ? 340 : 390) + Math.min(290, 2300 / FIM.destaque.length) + 20, left: 0, width: L ? 1150 : "100%", textAlign: "center", fontFamily: F, fontWeight: 800, fontSize: 56, color: Y, textTransform: "uppercase", transform: `translateY(${(1 - on(t, TL.iria + 0.1, HEAVY)) * 900}px)` }}>{FIM.legenda}</div>
         </AbsoluteFill>
       )}
 
       {toCard > 0.01 && <div style={{ position: "absolute", left: x, top: cardTop, width: w, height: bottom - cardTop, background: Y, borderRadius: 40, opacity: clamp(toCard * 4, 0, 1) }} />}
-      <div style={{ position: "absolute", left: x, top: 0, width: w, height: bottom, overflow: "hidden", borderRadius: `0 0 ${40 * toCard}px ${40 * toCard}px` }}>
+      {FUNDO !== "original" && <div style={{ position: "absolute", left: x, top: 0, width: w, height: bottom, overflow: "hidden", borderRadius: `0 0 ${40 * toCard}px ${40 * toCard}px` }}>
         <OffthreadVideo transparent muted src={staticFile("pessoa.webm")} style={{ position: "absolute", left: cx - x - imgW / 2, top: bottom - imgH + lift, width: imgW, height: imgH, maxWidth: "none", filter: "contrast(1.06) saturate(1.05)", maskImage: mascara, WebkitMaskImage: mascara }} />
-      </div>
+      </div>}
 
       {Q && within(t, Q.t, T.mapa + 0.6) && (
         <Label x={L ? 600 : 540} y={(L ? 170 : 220) - on(t, T.mapa) * 500} s={on(t, Q.t, POP)} bg={Y} size={130}>{Q.texto}</Label>
@@ -170,6 +205,7 @@ function Film({ pw, ph }) {
       )}
       {within(t, TL.iria) && <Label x={L ? 575 : 540} y={L ? 180 : 220} s={on(t, TL.iria + 0.3, POP)} bg={Y} size={130}>{FIM.chamada}</Label>}
       {within(t, TL.comenta) && <Label x={L ? 575 : 540} y={L ? 880 : 1700} s={on(t, TL.comenta, POP)} size={92}>{FIM.comenta}</Label>}
+      {LG.ativo && <Legendas t={t} />}
     </AbsoluteFill>
   );
 }
@@ -177,10 +213,11 @@ function Film({ pw, ph }) {
 function useT() { const f = useCurrentFrame(); return f / useVideoConfig().fps; }
 
 registerRoot(() => (
+  // original.mp4 define duração e proporção (existe mesmo sem recorte)
   <Composition id="Main" component={Film} width={W} height={H} fps={30} durationInFrames={1} defaultProps={{ pw: 1080, ph: 1920 }}
     calculateMetadata={async () => {
       const { getVideoMetadata } = await import("@remotion/media-utils");
-      const m = await getVideoMetadata(staticFile("pessoa.webm"));
+      const m = await getVideoMetadata(staticFile("original.mp4"));
       return { durationInFrames: Math.floor(m.durationInSeconds * 30), props: { pw: m.width, ph: m.height } };
     }} />
 ));

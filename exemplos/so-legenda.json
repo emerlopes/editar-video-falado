@@ -1,0 +1,20 @@
+{
+  "formato": "shorts",
+  "fundo": "original",
+  "legendas": {
+    "ativo": true,
+    "tamanho": 90,
+    "posicao": "baixo",
+    "cor": "#FFFFFF",
+    "destaque": "#FFD23F",
+    "maxPalavras": 3,
+    "maiusculas": true,
+    "fonte": "Barlow Condensed",
+    "estilo": "caixa"
+  },
+  "som": {
+    "tema": "auto",
+    "musica": "desligado",
+    "efeitos": "desligado"
+  }
+}

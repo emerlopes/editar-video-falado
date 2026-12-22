@@ -1,0 +1,12 @@
+{
+  "formato": "youtube",
+  "fundo": "verde",
+  "pessoa": {
+    "posicao": "centro"
+  },
+  "som": {
+    "tema": "auto",
+    "musica": "desligado",
+    "efeitos": "desligado"
+  }
+}

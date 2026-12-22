@@ -22,6 +22,17 @@ No Mac o comando pode ser `python3`. O script mostra o sistema, o motor e o que 
 
 Base para os dois: Python 3.10 a 3.13 com `numpy` e `scipy`, Node 22+, ffmpeg. O motor portátil baixa os modelos na primeira execução e o primeiro projeto roda `npm install`: avise e peça o ok.
 
+## Perguntas antes de editar
+
+Pergunte de uma vez (com a ferramenta de perguntas, se houver), oferecendo uma recomendação baseada no assunto:
+
+1. **Destino:** Shorts/Reels/TikTok ou YouTube?
+2. **Visual:** só legendas, fundo verde, cenário com imagem ou cenas animadas? (ver `exemplos/` e o README)
+3. **Som:** qual clima de música (`viagem`, `tecnologia`, `historia`, `curiosidade`, `esporte`, `calmo`, sem música ou arquivo próprio) e volume de música e efeitos (`desligado`, `baixo`, `medio`, `alto`)?
+4. **Legendas:** com ou sem; se sim, tamanho e posição.
+
+O que a pessoa não responder, **você escolhe** pelo tema e pelo tom do vídeo e diz o que escolheu. Grave as escolhas no `video.json`; não deixe `"tema": "auto"` quando você souber o assunto. Depois da prévia, pergunte se o som está alto, baixo ou combinando e ajuste.
+
 ## Fluxo
 
 1. **Roteiro**, se a pessoa ainda não gravou: 30 a 60 s, texto corrido para teleprompter e uma tabela curta com a animação de cada trecho. Valores, datas e fatos vêm de pesquisa; estimativa é dita como estimativa.

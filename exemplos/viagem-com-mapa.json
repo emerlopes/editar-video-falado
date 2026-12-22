@@ -1,0 +1,67 @@
+{
+  "formato": "shorts",
+  "titulo": "ORLANDO",
+  "pergunta": {
+    "texto": "Quanto custa?",
+    "t": 1.4,
+    "selo": "R$ ??.???",
+    "tSelo": 2.0
+  },
+  "mapa": {
+    "t": 2.85,
+    "destino": {
+      "nome": "Orlando",
+      "lon": -81.38,
+      "lat": 28.54
+    },
+    "tDestino": 3.9,
+    "regiao": "Flórida · EUA",
+    "tRegiao": 5.35
+  },
+  "rota": {
+    "t": 7.6,
+    "origem": {
+      "nome": "São Paulo",
+      "lon": -46.63,
+      "lat": -23.55
+    },
+    "horas": 9,
+    "tHoras": 9.95
+  },
+  "painel": {
+    "t": 10.8,
+    "titulo": "Orçamento",
+    "subtitulo": "1 pessoa · 7 noites · quarto dividido",
+    "tSubtitulo": 13.7,
+    "nota": "Valores aproximados. Troque pela sua fonte e data.",
+    "itens": [
+      {
+        "nome": "Passagem ida e volta",
+        "valor": 3500,
+        "t": 16.8,
+        "tValor": 18.5
+      },
+      {
+        "nome": "Hotel",
+        "valor": 2000,
+        "t": 21.1,
+        "tValor": 22.9
+      }
+    ],
+    "total": 5500,
+    "tTotal": 26.0
+  },
+  "fim": {
+    "t": 30.0,
+    "destaque": "R$ 5,5 MIL",
+    "legenda": "por pessoa",
+    "chamada": "Você iria?",
+    "comenta": "Comenta aqui 👇",
+    "tComenta": 31.5
+  },
+  "som": {
+    "tema": "viagem",
+    "musica": "medio",
+    "efeitos": "medio"
+  }
+}

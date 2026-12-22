@@ -81,7 +81,7 @@ No `video.json`, escolha `"formato": "shorts"` (9:16: Shorts, Reels, TikTok) ou 
 
 ## Estilos
 
-**Pronto no modelo:** um estilo, com você recortado sobre fundo animado, título gigante, mapa que aproxima do destino, rota com avião, painel de valores com barras e encerramento com chamada.
+**Prontos:** só legendas, fundo verde, cenário com sua imagem e cenas animadas (título, mapa, rota, painel de valores, encerramento). Veja os exemplos abaixo.
 
 **Sob pedido:** o Claude pode reescrever o visual em código. Esses não vêm prontos, levam mais tempo e o resultado varia. Exemplos:
 
@@ -89,7 +89,7 @@ No `video.json`, escolha `"formato": "shorts"` (9:16: Shorts, Reels, TikTok) ou 
 - Jornal ou revista
 - Quadro branco desenhado à mão
 - Neon em fundo escuro
-- Minimalista, só com legendas e cartões
+- Minimalista, com cartões
 - Painel de dados, com gráficos e rankings
 
 Exemplo de pedido:
@@ -105,6 +105,41 @@ Não é instantâneo. O Claude precisa cortar, transcrever, recortar você quadr
 - No Windows tende a ser bem mais lento.
 - A primeira vez demora mais, porque baixa dependências e modelos.
 - Peça a prévia de 10 segundos antes do vídeo inteiro.
+
+## Exemplos prontos
+
+Cada arquivo em `exemplos/` é um `video.json`. Copie um sobre o do seu projeto, ou peça ao Claude em português.
+
+| Exemplo | O que faz | Peça assim |
+|---|---|---|
+| `so-legenda.json` | Vídeo original com legendas, sem recorte e sem música | "Só coloque legenda neste vídeo" |
+| `fundo-verde.json` | Você recortado sobre fundo verde, para projetar cenários em outro programa | "Recorte e deixe fundo verde" |
+| `recorte-com-cenario.json` | Você recortado sobre uma imagem sua, com legendas discretas | "Me coloque na frente desta foto" |
+| `viagem-com-mapa.json` | Título, mapa, rota, painel de valores e encerramento | "Edite como um vídeo de viagem" |
+
+Para `recorte-com-cenario.json`, ponha a imagem em `meu-projeto/public/cenario.jpg`. Só para legendas, use `--sem-recorte` no `preparar.py`: é muito mais rápido.
+
+## Configurações (`video.json`)
+
+| Campo | Valores |
+|---|---|
+| `formato` | `shorts` (9:16), `youtube` (16:9) |
+| `fundo` | `animado`, `verde`, `original`, cor `#112233` ou imagem em `public/` |
+| `pessoa.posicao` | `centro`, `direita`, `esquerda` |
+| `legendas.ativo` | `true`, `false` |
+| `legendas.tamanho` | em pixels (padrão: 90 no vertical, 64 no YouTube) |
+| `legendas.posicao` | `baixo`, `meio`, `topo` ou a altura em pixels |
+| `legendas.cor`, `legendas.destaque` | cores `#RRGGBB` |
+| `legendas.maxPalavras` | palavras por bloco |
+| `legendas.maiusculas` | `true`, `false` |
+| `legendas.fonte` | `Barlow Condensed`, `Inter` |
+| `legendas.estilo` | `caixa` (palavra falada em caixa colorida), `contorno` |
+| `cores` | `destaque`, `claro`, `escuro`, `abertura` |
+| `som.tema` | `auto`, `viagem`, `tecnologia`, `historia`, `curiosidade`, `esporte`, `calmo` |
+| `som.musica`, `som.efeitos` | `desligado`, `baixo`, `medio`, `alto` ou número de 0 a 1 |
+| `som.arquivo` | sua música em `public/` (só com direito de uso) |
+
+Palavra transcrita errada: corrija em `tmp/palavras.txt` e renderize de novo. Legendas por cima das cenas animadas podem cobrir textos: confira na prévia.
 
 ## Como gravar
 

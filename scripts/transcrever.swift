@@ -2,8 +2,10 @@ import Speech
 import AVFoundation
 @main struct M { static func main() async throws {
   let inst = await SpeechTranscriber.installedLocales.map{$0.identifier(.bcp47)}
-  print("installed:", inst)
-  guard inst.contains("pt-BR") else { return }
+  guard inst.contains("pt-BR") else {
+    FileHandle.standardError.write("Transcrição pt-BR não instalada no macOS (idiomas: \(inst)). Ative o ditado em português ou use --portatil.\n".data(using: .utf8)!)
+    exit(1)
+  }
   let t = SpeechTranscriber(locale: Locale(identifier:"pt-BR"), transcriptionOptions: [], reportingOptions: [], attributeOptions: [.audioTimeRange])
   let an = SpeechAnalyzer(modules:[t])
   let f = try AVAudioFile(forReading: URL(fileURLWithPath:CommandLine.arguments[1]))

@@ -1,7 +1,10 @@
 # Som + render. Uso: python render.py <pasta do projeto> [segundos para prévia]
 import pathlib, shutil, subprocess, sys
 import sistema  # noqa: F401  (console em UTF-8)
+import json
+import legendas
 from master import master
+from som import nivel
 
 S = pathlib.Path(__file__).resolve().parent
 P = pathlib.Path(sys.argv[1]).resolve()
@@ -12,11 +15,18 @@ def run(*cmd, **kw):
     subprocess.run([str(c) for c in cmd], check=True, **kw)
 
 
+C = json.loads((P / "video.json").read_text(encoding="utf-8"))
+if C.get("fundo") != "original" and not (P / "public/pessoa.webm").exists():
+    sys.exit('sem recorte: use "fundo": "original" no video.json ou rode preparar.py sem --sem-recorte')
+legendas.gerar(P)
+vol_musica, vol_efeitos = nivel(C, "musica"), nivel(C, "efeitos")
+musica = P / "public" / C.get("som", {}).get("arquivo", "")  # música própria, com direito de uso
+musica = musica if C.get("som", {}).get("arquivo") else T / "musica.wav"
 run(sys.executable, S / "som.py", P)
 run(shutil.which("node"), S / "sfx.mjs", T / "cues.json", T / "sfx.wav")
-run("ffmpeg", "-v", "error", "-y", "-i", T / "voz.wav", "-i", T / "sfx.wav", "-i", T / "musica.wav", "-filter_complex",
+run("ffmpeg", "-v", "error", "-y", "-i", T / "voz.wav", "-i", T / "sfx.wav", "-stream_loop", "-1", "-i", musica, "-filter_complex",
     "[0:a]highpass=f=80,afftdn=nr=10,acompressor=threshold=0.1:ratio=3:attack=10:release=120:makeup=2,asplit[v][key];"
-    "[1:a]volume=0.35,aformat=channel_layouts=stereo,apad[s];[2:a]volume=0.16[m0];"
+    f"[1:a]volume={vol_efeitos},aformat=channel_layouts=stereo,apad[s];[2:a]volume={vol_musica}[m0];"
     "[m0][key]sidechaincompress=threshold=0.04:ratio=4:attack=15:release=300[m];[v][s][m]amix=inputs=3:duration=first:normalize=0",
     T / "mix.wav")
 master(T / "mix.wav", T / "master.wav")
