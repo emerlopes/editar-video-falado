@@ -217,7 +217,7 @@ function Film({ pw, ph }) {
         {Array.from({ length: L ? 6 : 9 }, (_, i) => (
           <div key={i} style={{ position: "absolute", top: 120 + i * 200, left: -400 + (i % 2 ? 1 : -1) * t * 70, whiteSpace: "nowrap", fontFamily: F, fontWeight: 800, fontSize: 170, color: "#ffffff17", textTransform: "uppercase" }}>{`${C.titulo} ✈ `.repeat(L ? 8 : 5)}</div>
         ))}
-        <div style={{ position: "absolute", top: L ? 320 : 370, left: 0, width: L ? 1200 : "100%", textAlign: "center", fontFamily: F, fontWeight: 800, fontStyle: "italic", fontSize: Math.min(330, (L ? 2100 : 2300) / C.titulo.length), lineHeight: 1, color: PAPER, transform: `translateY(${(1 - on(t, 0.05, HEAVY)) * 900}px)` }}>{C.titulo}</div>
+        <div style={{ position: "absolute", top: L ? 320 : 430, left: 0, width: L ? 1200 : "100%", textAlign: "center", fontFamily: F, fontWeight: 800, fontStyle: "italic", fontSize: Math.min(330, 1900 / C.titulo.length), lineHeight: 1, color: PAPER, transform: `translateY(${(1 - on(t, 0.05, HEAVY)) * 900}px)` }}>{C.titulo}</div>
       </AbsoluteFill>}
       {/* cena 2 e 3: o mapa abre em círculo a partir do centro */}
       {M && <AbsoluteFill style={{ clipPath: `circle(${wipe}px at ${MX}px 500px)`, background: SEA }}>
@@ -229,20 +229,22 @@ function Film({ pw, ph }) {
           <Budget t={t} />
         </AbsoluteFill>
       )}
+      {/* encerramento: abre a partir do cartão da pessoa, que cresce junto (lê como um só movimento) */}
       {within(t, TL.iria) && (
-        <AbsoluteFill style={{ clipPath: `circle(${end * 2300}px at ${W / 2}px ${H / 2}px)`, background: ABERTURA }}>
-          <div style={{ position: "absolute", top: L ? 340 : 390, left: 0, width: L ? 1150 : "100%", textAlign: "center", fontFamily: F, fontWeight: 800, fontStyle: "italic", fontSize: Math.min(290, 2300 / FIM.destaque.length), lineHeight: 1, color: PAPER, transform: `translateY(${(1 - on(t, TL.iria + 0.1, HEAVY)) * 900}px)` }}>{FIM.destaque}</div>
-          <div style={{ position: "absolute", top: (L ? 340 : 390) + Math.min(290, 2300 / FIM.destaque.length) + 20, left: 0, width: L ? 1150 : "100%", textAlign: "center", fontFamily: F, fontWeight: 800, fontSize: 56, color: Y, textTransform: "uppercase", transform: `translateY(${(1 - on(t, TL.iria + 0.1, HEAVY)) * 900}px)` }}>{FIM.legenda}</div>
+        <AbsoluteFill style={{ clipPath: `circle(${end * 2300}px at ${L ? 1645 : 760}px ${L ? 860 : 1650}px)`, background: ABERTURA }}>
+          <div style={{ position: "absolute", top: L ? 340 : 430, left: 0, width: L ? 1150 : "100%", textAlign: "center", fontFamily: F, fontWeight: 800, fontStyle: "italic", fontSize: Math.min(290, 2000 / FIM.destaque.length), lineHeight: 1, color: PAPER, transform: `translateY(${(1 - on(t, TL.iria + 0.1, HEAVY)) * 900}px)` }}>{FIM.destaque}</div>
+          <div style={{ position: "absolute", top: (L ? 340 : 430) + Math.min(290, 2000 / FIM.destaque.length) + 20, left: 0, width: L ? 1150 : "100%", textAlign: "center", fontFamily: F, fontWeight: 800, fontSize: 56, color: Y, textTransform: "uppercase", transform: `translateY(${(1 - on(t, TL.iria + 0.1, HEAVY)) * 900}px)` }}>{FIM.legenda}</div>
         </AbsoluteFill>
       )}
 
-      {toCard > 0.01 && <div style={{ position: "absolute", left: x, top: cardTop, width: w, height: bottom - cardTop, background: Y, borderRadius: 40, opacity: clamp(toCard * 4, 0, 1) }} />}
+      {/* fundo amarelo do cartão: some logo no começo do encerramento, para não crescer junto com a pessoa */}
+      {toCard > 0.01 && <div style={{ position: "absolute", left: x, top: cardTop, width: w, height: bottom - cardTop, background: Y, borderRadius: 40, opacity: clamp(on(t, T.voo, STD) * 4, 0, 1) * clamp(1 - end * 6, 0, 1) }} />}
       {FUNDO !== "original" && FUNDO !== "takes" && <div style={{ position: "absolute", left: x, top: 0, width: w, height: bottom, overflow: "hidden", borderRadius: `0 0 ${40 * toCard}px ${40 * toCard}px` }}>
         <OffthreadVideo transparent muted src={staticFile("pessoa.webm")} style={{ position: "absolute", left: cx - x - imgW / 2, top: bottom - imgH + lift, width: imgW, height: imgH, maxWidth: "none", filter: "contrast(1.06) saturate(1.05)", maskImage: mascara, WebkitMaskImage: mascara }} />
       </div>}
 
       {Q && within(t, Q.t, T.mapa + 0.6) && (
-        <Label x={L ? 600 : 540} y={(L ? 170 : 330) - on(t, T.mapa) * 600} s={on(t, Q.t, POP)} bg={Y} size={130}>{Q.texto}</Label>
+        <Label x={L ? 600 : 540} y={(L ? 170 : 300) - on(t, T.mapa) * 600} s={on(t, Q.t, POP)} bg={Y} size={130}>{Q.texto}</Label>
       )}
       {within(t, T.custa, T.mapa + 0.6) && (
         <Label x={L ? 600 : 540} y={(L ? 880 : 1440) + on(t, T.mapa) * 700} s={on(t, T.custa, POP)} size={120}>{Q.selo}</Label>
